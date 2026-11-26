@@ -1,6 +1,8 @@
 import { OnsetDetector, estimateTempo, BpmTracker, TapTempo, beatPhase } from './bpm-core.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
+// In der Android-App (Capacitor) gibt es native Funktionen über die Bridge
+const NATIVE = typeof window.Capacitor?.nativePromise === 'function';
 const $ = (id) => document.getElementById(id);
 $('ver').textContent = 'v' + VERSION;
 
@@ -203,6 +205,11 @@ $('resetBtn').onclick = () => { tracker.reset(); tapper.reset(); guide = null; f
 // ---------- Bildschirm an (Wake Lock) ----------
 let wakeLock = null;
 async function setWake(on) {
+  if (NATIVE) {
+    try { await window.Capacitor.nativePromise('KeepAwake', on ? 'keepAwake' : 'allowSleep', {}); }
+    catch (e) { msg('Bildschirm an fehlgeschlagen: ' + (e.message || e)); }
+    return;
+  }
   if (on) {
     if (!('wakeLock' in navigator)) { msg('«Bildschirm an» wird von diesem Browser nicht unterstützt'); return; }
     try {
@@ -212,7 +219,7 @@ async function setWake(on) {
   } else { await wakeLock?.release(); wakeLock = null; }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && settings.wake && !wakeLock) setWake(true);
+  if (document.visibilityState === 'visible' && settings.wake && (NATIVE || !wakeLock)) setWake(true);
 });
 
 // ---------- Einstellungen binden ----------
@@ -242,4 +249,4 @@ bindSettings();
 render();
 
 // ---------- Offline ----------
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

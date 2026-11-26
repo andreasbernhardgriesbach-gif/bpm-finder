@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BPM Finder</string>
+    <string name="title_activity_main">BPM Finder</string>
+    <string name="package_name">ch.impulsis.bpmfinder</string>
+    <string name="custom_url_scheme">ch.impulsis.bpmfinder</string>
+</resources>

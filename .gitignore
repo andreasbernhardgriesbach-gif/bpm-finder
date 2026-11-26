@@ -1,2 +1,10 @@
 node_modules/
 .DS_Store
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+!android/app/bpm-debug.keystore

@@ -1,1 +1,18 @@
-{"type":"module","name":"bpm-app","private":true,"scripts":{"test":"node test/test-core.mjs"}}
+{
+  "type": "module",
+  "name": "bpm-app",
+  "private": true,
+  "scripts": {
+    "test": "node test/test-core.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "npm run build:web && npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "version": "0.3.0"
+}

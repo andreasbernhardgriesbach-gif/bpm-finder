@@ -31,6 +31,14 @@ npm test
 ```
 Synthetische Patterns: House, Broken Beat mit Swing, ein spärlicher Broken Beat, DnB, Hip-Hop mit Swing, Tap-Führung, Songwechsel 124 → 98, Rauschen (darf nicht einrasten) und Tap. Die Tests laufen bei jedem Push über GitHub Actions.
 
+## Android-App (APK)
+Bei jedem Push baut GitHub Actions ein APK (Capacitor) und hängt es an das Release **Releases → BPM Finder vX.Y.Z**.
+Installation: Das APK auf dem Handy herunterladen, öffnen und «Aus dieser Quelle zulassen» bestätigen.
+
+- Signiert wird mit einem festen Test-Schlüssel (`android/app/bpm-debug.keystore`). So lassen sich Updates einfach drüberinstallieren.
+- Für den Play Store oder einen privaten Schlüssel: die Secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` und `KEY_PASSWORD` setzen. Danach wird automatisch damit signiert. Achtung: Beim Wechsel des Schlüssels muss die App einmal deinstalliert werden.
+- Version in `package.json` erhöhen, dann entsteht ein neues Release.
+
 ## Deployment (GitHub Pages)
 1. Repo auf GitHub anlegen und pushen.
 2. Settings → Pages → *Deploy from branch* → `main` / root.
