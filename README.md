@@ -1,8 +1,8 @@
 # BPM Finder
 
-Web-App (PWA) fürs Handy: erkennt das Tempo laufender Musik über das Mikrofon – zum Auflegen und um Platten mit ihren BPM anzuschreiben. Läuft im Browser, lässt sich auf dem Homescreen installieren und funktioniert offline. Hosting: GitHub Pages.
+Web-App (PWA) fürs Handy: erkennt das Tempo laufender Musik über das Mikrofon – zum Auflegen und um Platten mit ihren BPM anzuschreiben. Zielplattform: **Android (Chrome)**. Läuft im Browser, lässt sich als App installieren und funktioniert offline. Hosting: GitHub Pages.
 
-## Funktionen (v0.1)
+## Funktionen (v0.2)
 - **AUTO**: Hört ständig zu, rastet nach ca. 6–8 s ein und **springt danach nicht mehr mit**. Der Wert wird nur noch langsam verfeinert (gewichteter Median).
 - **TAP**: Tap-Tempo mit Ausgleichsgerade (genauer als ein Durchschnitt), Ausreisser starten neu.
 - **Tap→Auto**: Dein Tap wird zur Führung, Auto sucht dann nur noch ±6 % um diesen Wert und liefert die Nachkommastelle.
@@ -11,8 +11,6 @@ Web-App (PWA) fürs Handy: erkennt das Tempo laufender Musik über das Mikrofon 
 - **Broken-Beat-Modus**: 14-s-Fenster statt 10 s, die Takt-Ebene zählt mehr.
 - **Songwechsel**: Neu einrasten bei Stille (> 1,5 s) oder einem stabil anderen Tempo (ca. 3,5 s). Abschaltbar.
 - **Bildschirm an** (Screen Wake Lock).
-- **Pitch-Korrektur**: Pitch-% eingeben, dann zeigt die App zusätzlich das Original-Tempo bei Pitch 0.
-- **Platte anschreiben**: Artist, Titel, Track, BPM und Notiz werden lokal gespeichert, CSV-Export mit Semikolon für Excel.
 - **Takt-Blinker** zur Kontrolle, ob das erkannte Tempo wirklich passt.
 
 ## Algorithmus
@@ -36,20 +34,18 @@ Synthetische Patterns: House, Broken Beat mit Swing, ein spärlicher Broken Beat
 ## Deployment (GitHub Pages)
 1. Repo auf GitHub anlegen und pushen.
 2. Settings → Pages → *Deploy from branch* → `main` / root.
-3. Auf dem Handy `https://<user>.github.io/<repo>/` öffnen → «Zum Home-Bildschirm».
+3. Auf dem Android-Handy in Chrome `https://<user>.github.io/<repo>/` öffnen → Menü ⋮ → «App installieren».
 
 HTTPS ist Pflicht für den Mikrofonzugriff – GitHub Pages erfüllt das.
 
-## Bekannte Grenzen / iPhone
-- «Bildschirm an» braucht iOS 16.4+ (in der Homescreen-App zuverlässig erst ab iOS 18.4) bzw. Chrome/Android.
-- iOS lässt das Mikrofon nur laufen, solange die App im Vordergrund ist.
-- Im Club bei sehr lautem Pegel kann das Handy-Mikro übersteuern. Dann das Handy weiter weg halten. Der Pegelbalken hilft dabei.
+## Bekannte Grenzen (Android)
+- Das Mikrofon läuft nur, solange die App im Vordergrund ist.
+- Bei sehr lautem Pegel im Club kann das Handy-Mikro übersteuern. Dann das Handy weiter weg halten. Der Pegelbalken hilft dabei.
+- Manche Geräte filtern das Mikrofon trotz ausgeschalteter Verarbeitung. Falls der Lock schlecht ist: einen anderen Browser oder ein anderes Gerät testen.
 
 ## Roadmap
 - [ ] Praxistest mit echten Platten (Liste: Platte, Soll-BPM, App-BPM) → Parameter feinjustieren
 - [ ] Stille-Schwelle adaptiv statt fix −52 dBFS
 - [ ] Mehrere Kandidaten-Hypothesen parallel verfolgen (Viterbi über die Zeit)
 - [ ] Optionale Key-Erkennung (Tonart) fürs Anschreiben
-- [ ] Discogs-Suche, um Artist/Titel automatisch auszufüllen
-- [ ] Sync/Backup der Liste (z. B. Export nach Google Sheets)
-- [ ] Natives Wrapping (Capacitor), falls nötig: Hintergrundbetrieb, App Store
+- [ ] Natives Wrapping (TWA/Capacitor) für den Play Store, falls gewünscht

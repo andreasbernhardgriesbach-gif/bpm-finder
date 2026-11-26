@@ -1,11 +1,11 @@
 import { OnsetDetector, estimateTempo, BpmTracker, TapTempo, beatPhase } from './bpm-core.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const $ = (id) => document.getElementById(id);
 $('ver').textContent = 'v' + VERSION;
 
 // ---------- Einstellungen ----------
-const DEFAULTS = { minBpm: 40, maxBpm: 180, wake: false, broken: false, change: true, pitch: 0 };
+const DEFAULTS = { minBpm: 40, maxBpm: 180, wake: false, broken: false, change: true };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const settings = load('bpm.settings', DEFAULTS);
 const saveSettings = () => { try { localStorage.setItem('bpm.settings', JSON.stringify(settings)); } catch {} };
@@ -147,8 +147,6 @@ function render() {
   }
   $('confBar').style.width = Math.round((lastEst?.conf || 0) * 100) + '%';
   $('factor').textContent = factor === 1 ? '' : factor > 1 ? '×' + factor : '÷' + 1 / factor;
-  const pitch = Number(settings.pitch) || 0;
-  $('orig').textContent = cur && pitch ? `Original (Pitch 0): ${(cur.bpm / (1 + pitch / 100)).toFixed(1)}` : '';
   // Alternativen
   const alts = $('alts'); alts.innerHTML = '';
   if (ctx && lastEst?.candidates?.length > 1 && st.locked) {
@@ -220,7 +218,7 @@ document.addEventListener('visibilitychange', () => {
 // ---------- Einstellungen binden ----------
 function bindSettings() {
   $('wakeChk').checked = settings.wake; $('brokenChk').checked = settings.broken; $('changeChk').checked = settings.change;
-  $('minBpm').value = settings.minBpm; $('maxBpm').value = settings.maxBpm; $('pitch').value = settings.pitch || '';
+  $('minBpm').value = settings.minBpm; $('maxBpm').value = settings.maxBpm;
   $('wakeChk').onchange = (e) => { settings.wake = e.target.checked; saveSettings(); setWake(settings.wake); };
   $('brokenChk').onchange = (e) => { settings.broken = e.target.checked; saveSettings(); tracker.reset(); };
   $('changeChk').onchange = (e) => { settings.change = e.target.checked; saveSettings(); };
@@ -231,7 +229,6 @@ function bindSettings() {
     saveSettings(); tracker.reset(); guide = null;
   };
   $('minBpm').onchange = rangeChange; $('maxBpm').onchange = rangeChange;
-  $('pitch').oninput = (e) => { settings.pitch = Number(e.target.value) || 0; saveSettings(); render(); };
   const chips = $('presets');
   for (const [name, a, b] of PRESETS) {
     const btn = document.createElement('button'); btn.textContent = `${name} ${a}–${b}`;
@@ -242,51 +239,6 @@ function bindSettings() {
 }
 bindSettings();
 
-// ---------- Plattenliste ----------
-const LOGKEY = 'bpm.log';
-const getLog = () => { try { return JSON.parse(localStorage.getItem(LOGKEY) || '[]'); } catch { return []; } };
-const setLog = (l) => { try { localStorage.setItem(LOGKEY, JSON.stringify(l)); } catch { msg('Speichern fehlgeschlagen'); } };
-function renderLog() {
-  const ul = $('log'); ul.innerHTML = '';
-  for (const e of getLog().slice().reverse()) {
-    const li = document.createElement('li');
-    li.innerHTML = `<span><b>${Number(e.bpm).toFixed(1)}</b> ${esc(e.artist)} – ${esc(e.title)} ${e.track ? '<small>' + esc(e.track) + '</small>' : ''}<br><small>${esc(e.note || '')} ${e.src ? '· ' + e.src : ''}</small></span>`;
-    const del = document.createElement('button'); del.textContent = '✕'; del.title = 'Löschen';
-    del.onclick = () => { if (confirmDel(e)) { setLog(getLog().filter((x) => x.id !== e.id)); renderLog(); } };
-    li.append(del); ul.append(li);
-  }
-}
-let delArm = null;
-function confirmDel(e) { if (delArm === e.id) { delArm = null; return true; } delArm = e.id; msg('Nochmals ✕ tippen zum Löschen'); return false; }
-const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-$('takeBtn').onclick = () => {
-  const c = currentBpm(); if (!c) { msg('Noch kein Tempo'); return; }
-  const pitch = Number(settings.pitch) || 0;
-  $('fBpm').value = (c.bpm / (1 + pitch / 100)).toFixed(1);
-  $('fBpm').dataset.src = c.src + (pitch ? ` (Pitch ${pitch}% korrigiert)` : '');
-};
-$('saveBtn').onclick = () => {
-  const bpm = Number($('fBpm').value);
-  if (!bpm) { msg('BPM fehlt'); return; }
-  const l = getLog();
-  l.push({ id: Date.now(), date: new Date().toISOString().slice(0, 10), artist: $('fArtist').value.trim(), title: $('fTitle').value.trim(),
-    track: $('fTrack').value.trim(), bpm, note: $('fNote').value.trim(), src: $('fBpm').dataset.src || 'manuell' });
-  setLog(l);
-  for (const id of ['fTitle', 'fTrack', 'fBpm', 'fNote']) $(id).value = '';
-  delete $('fBpm').dataset.src;
-  renderLog(); msg('Gespeichert');
-};
-$('exportBtn').onclick = async () => {
-  const rows = [['Datum', 'Artist', 'Titel', 'Track', 'BPM', 'Notiz', 'Quelle']];
-  for (const e of getLog()) rows.push([e.date, e.artist, e.title, e.track, Number(e.bpm).toFixed(1), e.note, e.src]);
-  const csv = '﻿' + rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
-  const file = new File([csv], `bpm-liste-${new Date().toISOString().slice(0, 10)}.csv`, { type: 'text/csv' });
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'BPM-Liste' }); return; } catch {} }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
-renderLog();
 render();
 
 // ---------- Offline ----------
