@@ -1,6 +1,6 @@
 import { OnsetDetector, estimateTempo, BpmTracker, TapTempo, beatPhase } from './bpm-core.js';
 
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 // In der Android-App (Capacitor) gibt es native Funktionen über die Bridge
 const NATIVE = typeof window.Capacitor?.nativePromise === 'function';
 const $ = (id) => document.getElementById(id);
