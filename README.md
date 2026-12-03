@@ -2,7 +2,7 @@
 
 Web-App (PWA) fürs Handy: erkennt das Tempo laufender Musik über das Mikrofon – zum Auflegen und um Platten mit ihren BPM anzuschreiben. Zielplattform: **Android (Chrome)**. Läuft im Browser, lässt sich als App installieren und funktioniert offline. Hosting: GitHub Pages.
 
-## Funktionen (v0.2)
+## Funktionen (v0.4)
 - **AUTO**: Hört ständig zu, rastet nach ca. 6–8 s ein und **springt danach nicht mehr mit**. Der Wert wird nur noch langsam verfeinert (gewichteter Median).
 - **TAP**: Tap-Tempo mit Ausgleichsgerade (genauer als ein Durchschnitt), Ausreisser starten neu.
 - **Tap→Auto**: Dein Tap wird zur Führung, Auto sucht dann nur noch ±6 % um diesen Wert und liefert die Nachkommastelle.
@@ -11,6 +11,7 @@ Web-App (PWA) fürs Handy: erkennt das Tempo laufender Musik über das Mikrofon 
 - **Broken-Beat-Modus**: 14-s-Fenster statt 10 s, die Takt-Ebene zählt mehr.
 - **Songwechsel**: Neu einrasten bei Stille (> 1,5 s) oder einem stabil anderen Tempo (ca. 3,5 s). Abschaltbar.
 - **Bildschirm an** (Screen Wake Lock).
+- **Sparanzeige**: Nach 15 s bis 2 min ohne Antippen nur noch die BPM-Zahl auf Schwarz (OLED spart Strom), Helligkeit in der Android-App auf Minimum, Zahl wandert jede Minute leicht. Erstes Antippen weckt nur.
 - **Takt-Blinker** zur Kontrolle, ob das erkannte Tempo wirklich passt.
 
 ## Algorithmus

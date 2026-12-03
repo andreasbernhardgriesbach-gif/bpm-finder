@@ -1,13 +1,13 @@
 import { OnsetDetector, estimateTempo, BpmTracker, TapTempo, beatPhase } from './bpm-core.js';
 
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 // In der Android-App (Capacitor) gibt es native Funktionen über die Bridge
 const NATIVE = typeof window.Capacitor?.nativePromise === 'function';
 const $ = (id) => document.getElementById(id);
 $('ver').textContent = 'v' + VERSION;
 
 // ---------- Einstellungen ----------
-const DEFAULTS = { minBpm: 40, maxBpm: 180, wake: false, broken: false, change: true };
+const DEFAULTS = { minBpm: 40, maxBpm: 180, wake: false, broken: false, change: true, dimAfter: 30 };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const settings = load('bpm.settings', DEFAULTS);
 const saveSettings = () => { try { localStorage.setItem('bpm.settings', JSON.stringify(settings)); } catch {} };
@@ -147,6 +147,7 @@ function render() {
   } else if (cur) {
     el.innerHTML = fmt(cur.bpm); el.className = ''; s.textContent = 'Tap';
   }
+  updateDim(st);
   $('confBar').style.width = Math.round((lastEst?.conf || 0) * 100) + '%';
   $('factor').textContent = factor === 1 ? '' : factor > 1 ? '×' + factor : '÷' + 1 / factor;
   // Alternativen
@@ -222,6 +223,55 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && settings.wake && (NATIVE || !wakeLock)) setWake(true);
 });
 
+// ---------- Sparanzeige (schwarz, nur BPM, Helligkeit runter) ----------
+let idleT = null, dimmed = false, shiftT = null, blockClickUntil = 0;
+async function setBrightness(v) {
+  if (!NATIVE) return; // im Browser lässt sich die Helligkeit nicht steuern
+  try { await window.Capacitor.nativePromise('ScreenBrightness', 'setBrightness', { brightness: v }); } catch {}
+}
+function armIdle() {
+  clearTimeout(idleT);
+  const s = Number(settings.dimAfter) || 0;
+  if (s) idleT = setTimeout(enterDim, s * 1000);
+}
+function enterDim() {
+  // nur sinnvoll, wenn etwas läuft oder angezeigt wird
+  if (!ctx && !currentBpm()) { armIdle(); return; }
+  dimmed = true; $('dim').hidden = false; updateDim();
+  setBrightness(0.01);
+  // Zahl alle 60 s leicht verschieben (schont OLED-Pixel)
+  shiftT = setInterval(() => {
+    const dx = Math.round((Math.random() - 0.5) * 80), dy = Math.round((Math.random() - 0.5) * 200);
+    $('dimBpm').style.transform = `translate(${dx}px, ${dy}px)`;
+  }, 60000);
+}
+function exitDim() {
+  dimmed = false; $('dim').hidden = true; clearInterval(shiftT);
+  setBrightness(-1); // zurück zur System-Helligkeit
+  blockClickUntil = performance.now() + 500;
+  armIdle();
+}
+function updateDim(st = tracker.state()) {
+  if (!dimmed) return;
+  const el = $('dimBpm');
+  let v = null, sure = false;
+  if (ctx && st.locked) { v = st.locked * factor; sure = true; }
+  else if (ctx && st.status === 'pause' && st.previous) v = st.previous * factor;
+  else if (ctx && st.tentative) v = st.tentative * factor;
+  else { const c = currentBpm(); if (c) { v = c.bpm; sure = true; } }
+  el.textContent = v ? v.toFixed(1) : '–';
+  el.className = sure ? '' : 'tentative';
+}
+// Erstes Antippen weckt nur, löst keinen Knopf aus
+document.addEventListener('pointerdown', (e) => {
+  if (dimmed) { e.preventDefault(); e.stopPropagation(); exitDim(); return; }
+  armIdle();
+}, true);
+document.addEventListener('click', (e) => {
+  if (performance.now() < blockClickUntil) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && dimmed) exitDim(); });
+
 // ---------- Einstellungen binden ----------
 function bindSettings() {
   $('wakeChk').checked = settings.wake; $('brokenChk').checked = settings.broken; $('changeChk').checked = settings.change;
@@ -235,6 +285,8 @@ function bindSettings() {
     settings.minBpm = a; settings.maxBpm = b; $('minBpm').value = a; $('maxBpm').value = b;
     saveSettings(); tracker.reset(); guide = null;
   };
+  $('dimSel').value = String(settings.dimAfter ?? 30);
+  $('dimSel').onchange = (e) => { settings.dimAfter = Number(e.target.value); saveSettings(); armIdle(); };
   $('minBpm').onchange = rangeChange; $('maxBpm').onchange = rangeChange;
   const chips = $('presets');
   for (const [name, a, b] of PRESETS) {
@@ -247,6 +299,7 @@ function bindSettings() {
 bindSettings();
 
 render();
+armIdle();
 
 // ---------- Offline ----------
 if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

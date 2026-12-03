@@ -49,6 +49,11 @@
   .chips button { background:#1f242b; color:var(--fg); border:1px solid var(--line); border-radius:20px; padding:6px 11px; font-size:13px; }
   h2 { font-size:14px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; margin:0 0 8px; }
   #msg { color:var(--warn); font-size:13px; text-align:center; min-height:16px; }
+  #dim { position:fixed; inset:0; background:#000; z-index:100; display:flex; align-items:center; justify-content:center; touch-action:none; }
+  #dim[hidden] { display:none; }
+  #dimBpm { font-size:120px; font-weight:700; color:#5c5c5c; font-variant-numeric:tabular-nums; letter-spacing:-2px; transition:transform 1.5s; }
+  #dimBpm.tentative { color:#2e2e2e; }
+  select { background:#0f1215; border:1px solid var(--line); color:var(--fg); border-radius:10px; padding:8px; font-size:16px; }
   details summary { cursor:pointer; color:var(--dim); font-size:14px; }
 </style>
 </head>
@@ -81,6 +86,8 @@
 <section class="card">
   <h2>Einstellungen</h2>
   <label class="sw"><span>Bildschirm an<small>Display bleibt wach, solange die App offen ist</small></span><input type="checkbox" id="wakeChk"></label>
+  <label class="sw"><span>Sparanzeige nach<small>Nur noch die BPM-Zahl auf Schwarz, Helligkeit runter. Antippen weckt.</small></span>
+    <select id="dimSel"><option value="0">Aus</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option></select></label>
   <label class="sw"><span>Broken-Beat-Modus<small>Längeres Fenster, Takt-Ebene zählt mehr</small></span><input type="checkbox" id="brokenChk"></label>
   <label class="sw"><span>Songwechsel erkennen<small>Neu einrasten bei Tempowechsel oder Pause</small></span><input type="checkbox" id="changeChk" checked></label>
   <div style="padding:10px 0">
@@ -94,6 +101,7 @@
   </details>
 </section>
 
+<div id="dim" hidden><div id="dimBpm">–</div></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
