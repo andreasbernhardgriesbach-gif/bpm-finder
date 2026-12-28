@@ -51,8 +51,12 @@
   #msg { color:var(--warn); font-size:13px; text-align:center; min-height:16px; }
   #dim { position:fixed; inset:0; background:#000; z-index:100; display:flex; align-items:center; justify-content:center; touch-action:none; }
   #dim[hidden] { display:none; }
-  #dimBpm { font-size:120px; font-weight:700; color:#e8e8e8; font-variant-numeric:tabular-nums; letter-spacing:-2px; transition:transform 1.5s; }
+  #dimBox { text-align:center; transition:transform 1.5s; }
+  #dimBpm { font-size:120px; font-weight:700; color:#e8e8e8; font-variant-numeric:tabular-nums; letter-spacing:-2px; line-height:1.1; }
   #dimBpm.tentative { color:#777; }
+  #dimStatus { color:#777; font-size:18px; min-height:25px; }
+  #dimStatus.locked { color:var(--ok); } #dimStatus.changed { color:var(--warn); }
+  #dimBox .bar { width:260px; margin:12px auto 0; }
   select { background:#0f1215; border:1px solid var(--line); color:var(--fg); border-radius:10px; padding:8px; font-size:16px; }
   details summary { cursor:pointer; color:var(--dim); font-size:14px; }
 </style>
@@ -86,7 +90,7 @@
 <section class="card">
   <h2>Einstellungen</h2>
   <label class="sw"><span>Bildschirm an<small>Display bleibt wach, solange die App offen ist</small></span><input type="checkbox" id="wakeChk"></label>
-  <label class="sw"><span>Sparanzeige nach<small>Nur noch die BPM-Zahl auf Schwarz, Helligkeit runter. Antippen weckt.</small></span>
+  <label class="sw"><span>Sparanzeige nach<small>Nur noch BPM, Status und grüner Balken auf Schwarz, Helligkeit runter. Antippen weckt.</small></span>
     <select id="dimSel"><option value="0">Aus</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option></select></label>
   <label class="sw"><span>Broken-Beat-Modus<small>Längeres Fenster, Takt-Ebene zählt mehr</small></span><input type="checkbox" id="brokenChk"></label>
   <label class="sw"><span>Songwechsel erkennen<small>Neu einrasten bei Tempowechsel oder Pause</small></span><input type="checkbox" id="changeChk" checked></label>
@@ -101,7 +105,13 @@
   </details>
 </section>
 
-<div id="dim" hidden><div id="dimBpm">–</div></div>
+<div id="dim" hidden>
+  <div id="dimBox">
+    <div id="dimBpm">–</div>
+    <div id="dimStatus"></div>
+    <div class="bar" title="Sicherheit"><i id="dimConfBar"></i></div>
+  </div>
+</div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

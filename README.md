@@ -11,7 +11,7 @@ Web-App (PWA) fürs Handy: erkennt das Tempo laufender Musik über das Mikrofon 
 - **Broken-Beat-Modus**: 14-s-Fenster statt 10 s, die Takt-Ebene zählt mehr.
 - **Songwechsel**: Neu einrasten bei Stille (> 1,5 s) oder einem stabil anderen Tempo (ca. 3,5 s). Abschaltbar.
 - **Bildschirm an** (Screen Wake Lock).
-- **Sparanzeige**: Nach 15 s bis 2 min ohne Antippen nur noch die BPM-Zahl auf Schwarz (OLED spart Strom), Helligkeit in der Android-App gedämpft (15 %), Zahl hell, Zahl wandert jede Minute leicht. Erstes Antippen weckt nur.
+- **Sparanzeige**: Nach 15 s bis 2 min ohne Antippen nur noch BPM-Zahl, Status («Suche», «Gelockt») und grüner Sicherheitsbalken auf Schwarz (OLED spart Strom), Helligkeit in der Android-App gedämpft (15 %), Zahl hell, Anzeige wandert jede Minute leicht. Erstes Antippen weckt nur.
 - **Takt-Blinker** zur Kontrolle, ob das erkannte Tempo wirklich passt.
 
 ## Algorithmus

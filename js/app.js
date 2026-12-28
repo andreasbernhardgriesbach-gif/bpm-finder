@@ -1,6 +1,6 @@
 import { OnsetDetector, estimateTempo, BpmTracker, TapTempo, beatPhase } from './bpm-core.js';
 
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 // In der Android-App (Capacitor) gibt es native Funktionen über die Bridge
 const NATIVE = typeof window.Capacitor?.nativePromise === 'function';
 const $ = (id) => document.getElementById(id);
@@ -147,8 +147,8 @@ function render() {
   } else if (cur) {
     el.innerHTML = fmt(cur.bpm); el.className = ''; s.textContent = 'Tap';
   }
-  updateDim(st);
   $('confBar').style.width = Math.round((lastEst?.conf || 0) * 100) + '%';
+  updateDim(st);
   $('factor').textContent = factor === 1 ? '' : factor > 1 ? '×' + factor : '÷' + 1 / factor;
   // Alternativen
   const alts = $('alts'); alts.innerHTML = '';
@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && settings.wake && (NATIVE || !wakeLock)) setWake(true);
 });
 
-// ---------- Sparanzeige (schwarz, nur BPM, Helligkeit runter) ----------
+// ---------- Sparanzeige (schwarz, BPM, Status und Sicherheitsbalken, Helligkeit runter) ----------
 let idleT = null, dimmed = false, shiftT = null, blockClickUntil = 0;
 async function setBrightness(v) {
   if (!NATIVE) return; // im Browser lässt sich die Helligkeit nicht steuern
@@ -239,10 +239,10 @@ function enterDim() {
   if (!ctx && !currentBpm()) { armIdle(); return; }
   dimmed = true; $('dim').hidden = false; updateDim();
   setBrightness(0.15); // gedämpft, Zahl gut lesbar; schwarze OLED-Pixel brauchen keinen Strom
-  // Zahl alle 60 s leicht verschieben (schont OLED-Pixel)
+  // Anzeige alle 60 s leicht verschieben (schont OLED-Pixel)
   shiftT = setInterval(() => {
     const dx = Math.round((Math.random() - 0.5) * 80), dy = Math.round((Math.random() - 0.5) * 200);
-    $('dimBpm').style.transform = `translate(${dx}px, ${dy}px)`;
+    $('dimBox').style.transform = `translate(${dx}px, ${dy}px)`;
   }, 60000);
 }
 function exitDim() {
@@ -261,6 +261,10 @@ function updateDim(st = tracker.state()) {
   else { const c = currentBpm(); if (c) { v = c.bpm; sure = true; } }
   el.textContent = v ? v.toFixed(1) : '–';
   el.className = sure ? '' : 'tentative';
+  // Status und grüner Balken: gleich wie in der offenen Ansicht
+  $('dimStatus').textContent = $('status').textContent;
+  $('dimStatus').className = $('status').className;
+  $('dimConfBar').style.width = $('confBar').style.width;
 }
 // Erstes Antippen weckt nur, löst keinen Knopf aus
 document.addEventListener('pointerdown', (e) => {
