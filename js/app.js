@@ -1,6 +1,6 @@
 import { OnsetDetector, estimateTempo, BpmTracker, TapTempo, beatPhase } from './bpm-core.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 // In der Android-App (Capacitor) gibt es native Funktionen über die Bridge
 const NATIVE = typeof window.Capacitor?.nativePromise === 'function';
 const $ = (id) => document.getElementById(id);
@@ -238,7 +238,7 @@ function enterDim() {
   // nur sinnvoll, wenn etwas läuft oder angezeigt wird
   if (!ctx && !currentBpm()) { armIdle(); return; }
   dimmed = true; $('dim').hidden = false; updateDim();
-  setBrightness(0.01);
+  setBrightness(0.15); // gedämpft, Zahl gut lesbar; schwarze OLED-Pixel brauchen keinen Strom
   // Zahl alle 60 s leicht verschieben (schont OLED-Pixel)
   shiftT = setInterval(() => {
     const dx = Math.round((Math.random() - 0.5) * 80), dy = Math.round((Math.random() - 0.5) * 200);
